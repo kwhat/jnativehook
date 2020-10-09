@@ -35,27 +35,27 @@ public class NativeMonitorInfo {
     /**
      * Display number. The primary display is always zero.
      */
-    private short number;
+    private final short number;
 
     /**
      * Pixel distance relative to the primary display in the x direction.
      */
-    private int x;
+    private final int x;
 
     /**
      * Pixel distance relative to the primary display in the y direction.
      */
-    private int y;
+    private final int y;
 
     /**
      * The horizontal size of the current display.
      */
-    private short width;
+    private final short width;
 
     /**
      * The vertical size of the current display.
      */
-    private short height;
+    private final short height;
 
     /**
      * Instantiates a new monitor info class.
@@ -86,15 +86,6 @@ public class NativeMonitorInfo {
     }
 
     /**
-     * Set the logical number for this display.
-     *
-     * @param number the logical number of this display.
-     */
-    public void setNumber(short number) {
-        this.number = number;
-    }
-
-    /**
      * Returns the x offset of this display.
      *
      * @return the x offset in pixels of this display.
@@ -102,16 +93,6 @@ public class NativeMonitorInfo {
     public int getX() {
         return x;
     }
-
-    /**
-     * Set the x offset of this display.
-     *
-     * @param x the x location of this display.
-     */
-    public void setX(int x) {
-        this.x = x;
-    }
-
     /**
      * Returns the y offset of this display.
      *
@@ -119,15 +100,6 @@ public class NativeMonitorInfo {
      */
     public int getY() {
         return y;
-    }
-
-    /**
-     * Set the y offset of this display.
-     *
-     * @param y the y location of this display.
-     */
-    public void setY(int y) {
-        this.y = y;
     }
 
     /**
@@ -140,29 +112,11 @@ public class NativeMonitorInfo {
     }
 
     /**
-     * Set the width in pixel value for this display.
-     *
-     * @param width the pixel width of this monitor.
-     */
-    public void setWidth(short width) {
-        this.width = width;
-    }
-
-    /**
      * Returns the hight of this naitve monitor.
      *
      * @return the hight in pixels of this display.
      */
     public short getHeight() {
         return height;
-    }
-
-    /**
-     * Set the height in pixel value for this display.
-     *
-     * @param height the pixel height of this display.
-     */
-    public void setHeight(short height) {
-        this.height = height;
     }
 }
