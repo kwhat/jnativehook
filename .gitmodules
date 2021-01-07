@@ -2,3 +2,6 @@
 	path = src/external/libuiohook
 	url = git@github.com:kwhat/libuiohook.git
 	branch = 1.2
+[submodule "src/external/libscreencapture"]
+	path = src/external/libscreencapture
+	url = git@github.com:kwhat/libscreencapture.git
