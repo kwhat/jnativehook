@@ -243,6 +243,8 @@ public class GlobalScreen {
      */
     public static native NativeMonitorInfo[] getNativeMonitors();
 
+    static native int[] capturePixels(int x, int y, int width, int height);
+
     /**
      * Retrieves the keyboard auto repeat rate.
      *

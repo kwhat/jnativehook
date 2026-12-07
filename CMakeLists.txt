@@ -60,6 +60,7 @@ add_library(jnativehook SHARED
     "./src/main/jni/jni_Globals.c"
     "./src/main/jni/jni_Load.c"
     "./src/main/jni/jni_Logger.c"
+    "./src/main/jni/jni_ScreenCapture.c"
     "./src/main/jni/com_github_kwhat_jnativehook_GlobalScreen.c"
 )
 
@@ -71,6 +72,20 @@ set_target_properties(jnativehook PROPERTIES
 
 find_package(uiohook REQUIRED)
 target_link_libraries(jnativehook uiohook)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    option(JNATIVEHOOK_SCREEN_CAPTURE "Build X11 screen capture support" ON)
+    if(JNATIVEHOOK_SCREEN_CAPTURE)
+        function(add_screencapture_dependency)
+            set(BUILD_SHARED_LIBS OFF)
+            set(BUILD_DEMO OFF)
+            add_subdirectory(src/external/libscreencapture EXCLUDE_FROM_ALL)
+        endfunction()
+        add_screencapture_dependency()
+        target_compile_definitions(jnativehook PRIVATE JNATIVEHOOK_SCREEN_CAPTURE)
+        target_link_libraries(jnativehook screencapture)
+    endif()
+endif()
 
 target_include_directories(jnativehook
     PUBLIC
