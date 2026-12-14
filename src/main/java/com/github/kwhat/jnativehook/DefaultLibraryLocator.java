@@ -26,10 +26,14 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Logger;
+import java.util.zip.CRC32;
 
 /**
  * Default implementation of the <code>NativeLibraryLocator</code> interface.  This will first
@@ -74,27 +78,43 @@ public class DefaultLibraryLocator implements NativeLibraryLocator {
             NativeSystem.getFamily().toString().toLowerCase() +
             '/' + libNativeArch + '/' + libNativeName;
 
-        URL classLocation = GlobalScreen.class.getProtectionDomain().getCodeSource().getLocation();
+        ProtectionDomain protectionDomain = GlobalScreen.class.getProtectionDomain();
+        CodeSource codeSource = null;
+        if (protectionDomain != null) {
+            codeSource = protectionDomain.getCodeSource();
+        }
 
-        File classFile = null;
-        try {
-            classFile = new File(classLocation.toURI());
+        URL classLocation = null;
+        if (codeSource != null) {
+            classLocation = codeSource.getLocation();
         }
-        catch (URISyntaxException e) {
-            log.warning(e.getMessage());
-            classFile = new File(classLocation.getPath());
-        }
+
+        File classFile = this.findClassFile(classLocation);
 
         File libFile = null;
-        if (classFile.isFile()) {
+        if (classFile == null || classFile.isFile()) {
             // Jar Archive
-            String libPath = System.getProperty("jnativehook.lib.path", classFile.getParentFile().getPath());
+            String libPath = this.findLibPath(classFile).getPath();
 
             String version = GlobalScreen.class.getPackage().getImplementationVersion();
             if (version != null) {
                 version = '-' + version;
             } else {
-                version = "";
+                // Modular images may lack package versions, so identify the bundled binary instead.
+                CRC32 checksum = new CRC32();
+                try (InputStream input = GlobalScreen.class.getResourceAsStream(libResourcePath)) {
+                    if (input == null) {
+                        throw new IOException("Unable to extract the native library " + libResourcePath);
+                    }
+                    byte[] buffer = new byte[4 * 1024];
+                    int size;
+                    while ((size = input.read(buffer)) != -1) {
+                        checksum.update(buffer, 0, size);
+                    }
+                } catch (IOException e) {
+                    throw new RuntimeException(e.getMessage(), e);
+                }
+                version = '.' + String.format(Locale.ROOT, "%08x", checksum.getValue());
             }
 
             libFile = new File(
@@ -141,5 +161,60 @@ public class DefaultLibraryLocator implements NativeLibraryLocator {
         libraries.add(libFile);
 
         return libraries.iterator();
+    }
+
+    /**
+     * Returns the code-source file for a <code>file:</code> URL, or null for any other location.
+     * <p>
+     * A null location or a non-file protocol, including a <code>jrt:</code> modular image and a
+     * <code>jar:</code> URL, returns null so the native library is copied out of the module
+     * instead of constructing a {@link File} from that URI.
+     *
+     * @param location code-source location, or null.
+     * @return the local file, or null when the location is not a file URL.
+     * @since 2.3
+     */
+    protected File findClassFile(URL location) {
+        File path = null;
+
+        if (location != null && location.getProtocol().equals("file")) {
+            try {
+                path = new File(location.toURI());
+            }
+            catch (IllegalArgumentException | URISyntaxException e) {
+                log.warning(e.getMessage());
+                path = new File(location.getPath());
+            }
+        }
+
+        return path;
+    }
+
+    /**
+     * Directory the native library is extracted into.
+     * <p>
+     * Uses <code>jnativehook.lib.path</code> when that property is set, including when it is
+     * empty. Otherwise uses the parent of a jar <code>classFile</code>, or
+     * <code>java.io.tmpdir</code>.
+     *
+     * @param classFile jar containing this class, or null.
+     * @return extraction directory.
+     * @since 2.3
+     */
+    protected File findLibPath(File classFile) {
+        File libPath = null;
+
+        String path = System.getProperty("jnativehook.lib.path");
+        if (path != null) {
+            libPath = new File(path);
+        } else if (classFile != null && !classFile.isDirectory()) {
+            libPath = classFile.getParentFile();
+        }
+
+        if (libPath == null) {
+            libPath = new File(System.getProperty("java.io.tmpdir"));
+        }
+
+        return libPath;
     }
 }
