@@ -77,8 +77,8 @@
 
     <snapshotRepository>
       <id>ossrh</id>
-      <name>Central Repository OSSRH Snapshots</name>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
+      <name>Central Portal Snapshots</name>
+      <url>https://central.sonatype.com/repository/maven-snapshots/</url>
     </snapshotRepository>
   </distributionManagement>
 
