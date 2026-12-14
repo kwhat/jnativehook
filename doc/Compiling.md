@@ -1,16 +1,20 @@
 ## Introduction
-JNativeHook should compile on all operating systems that support Java. Unix and Linux based systems will require the 
-X Window System for compilation and execution.  This is not an easy library to build from source.  It requires the 
-compilation of both Java class files and native C code that must be compiled separately for each target platform.  If 
-you do not have experience building software from source, you may find it easier to simply fork this repository and 
-use the [GitHub actions](../.github/workflows/continuous-integration.yml) provided to automatically build your changes 
-on all supported platforms.  
+JNativeHook should compile on all operating systems that support Java. Linux builds require the X11 and Wayland
+development libraries. The native library uses X11 or Wayland at runtime when available. Building from source requires
+Java class files and native C code compiled separately for each target platform. You can also fork this repository and
+use the [GitHub Actions workflow](../.github/workflows/continuous-integration.yml) to build for all supported platforms.
 
 ## Dependencies
 * [Oracle's JDK](http://www.oracle.com/technetwork/java/javase/downloads/index.html) or [OpenJDK](https://jdk.java.net/)
 * [Maven](https://maven.apache.org/download.cgi)
 * [CMake](https://cmake.org)
 * GCC, CLang or MSVC
+* Linux input and Wayland dependencies:
+    * libevdev-dev
+    * libudev-dev
+    * libwayland-dev
+    * libwayland-bin (provides `wayland-scanner`)
+    * wayland-protocols
 * Unix / Linux dependencies:
     * libx11-dev
     * libxtst-dev

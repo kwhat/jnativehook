@@ -260,7 +260,6 @@ jobs:
           sudo apt-get install -y --allow-downgrades --no-install-recommends \
             libglib2.0-dev-bin:amd64 \
             libevdev-dev:armhf \
-            libinput-dev:armhf \
             libudev-dev:armhf \
             libwayland-dev:armhf \
             libwayland-bin \
@@ -384,7 +383,6 @@ jobs:
           sudo apt-get install -y --allow-downgrades --no-install-recommends \
             libglib2.0-dev-bin:amd64 \
             libevdev-dev:arm64 \
-            libinput-dev:arm64 \
             libudev-dev:arm64 \
             libwayland-dev:arm64 \
             libwayland-bin \
@@ -487,7 +485,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libglib2.0-dev-bin:amd64 \
             libevdev-dev:i386 \
-            libinput-dev:i386 \
             libudev-dev:i386 \
             libwayland-dev:i386 \
             libwayland-bin \
@@ -577,7 +574,6 @@ jobs:
 
           sudo apt-get install -y --no-install-recommends \
             libevdev-dev:amd64 \
-            libinput-dev:amd64 \
             libudev-dev:amd64 \
             libwayland-dev:amd64 \
             libwayland-bin \
